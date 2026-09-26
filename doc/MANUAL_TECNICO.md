@@ -47,11 +47,24 @@ sunat_sire_dart/
 ### 3.2 `lib/src/sunat_sire_dart_base.dart`
 - **Propósito:** Núcleo de lógica y tipos base.
 - **Componentes actuales:**
-  - Estructura base inicial para configuración, credenciales y conexión hacia los servicios API SIRE SUNAT.
+  - `SireBase`: Clase base inicial para componentes y clientes del SIRE SUNAT.
+  - Indicador de estado `estaActivo`.
 
 ---
 
-## 4. Guía de Arquitectura Prevista para SIRE SUNAT
+## 4. Convenciones de Idioma y Nomenclatura
+
+- **Idioma:** Español en nombres de clases, métodos, variables, comentarios y documentación interna.
+- **Prefijo Sire / SIRE:**
+  - Clases y enums: Prefijo `Sire` en UpperCamelCase (ej. `SireBase`, `SireCliente`, `SireAutenticacion`, `SireTicket`).
+  - Constantes: `SIRE` donde corresponda según reglas de estilo Dart.
+  - Variables y métodos: Prefijo `sire` o integración natural en lowerCamelCase (ej. `sireCliente`, `sireBase`).
+  - **Excepción SUNAT API:** Los campos y parámetros que mapean directamente los contratos JSON de SUNAT conservan sus nombres originales exactos (ej. `numTicket`, `codEstado`, `fecInicio`) para garantizar la serialización.
+
+---
+
+## 5. Guía de Arquitectura Prevista para SIRE SUNAT
+
 
 La arquitectura seguirá los siguientes módulos especializados:
 
@@ -80,14 +93,14 @@ La arquitectura seguirá los siguientes módulos especializados:
 
 ---
 
-## 5. Mantenimiento y Actualizaciones
+## 6. Mantenimiento y Actualizaciones
 
 - Cada nuevo archivo, clase, algoritmo o refactorización debe documentarse en este manual.
 - Las funciones deben contar con documentación interna DartDoc (`///`) siguiendo las directrices de Effective Dart.
 
 ---
 
-## 6. Licencia, Autoría y Publicación en pub.dev
+## 7. Licencia, Autoría y Publicación en pub.dev
 
 - **Autor:** César A Vergara Buenaventura (`cesarvergarab@gmail.com`).
 - **Licencia:** MIT (archivo `LICENSE`).
@@ -96,4 +109,5 @@ La arquitectura seguirá los siguientes módulos especializados:
   - `CHANGELOG.md` documenta la versión `0.1.0`.
   - `README.md` estructurado según directrices oficiales de pub.dev con ejemplos y badges.
   - Validación con `dart pub publish --dry-run` requerida antes de cada release.
+
 

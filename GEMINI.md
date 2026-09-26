@@ -42,3 +42,12 @@
   - Mantener documentada la arquitectura, estructura de archivos, módulos y algoritmos del proyecto.
   - Generar comentarios de documentación pertinentes (`///`) en el código fuente para alimentar el manual técnico.
 
+## Reglas de Idioma y Nomenclatura
+- **Idioma:** Usar idioma español en nombres de identificadores, variables, funciones, clases, métodos, comentarios y documentación, salvo palabras reservadas del lenguaje Dart o identificadores requeridos por librerías base.
+- **Prefijo SIRE / Sire:**
+  - Clases, tipos y enums (UpperCamelCase): Usar prefijo `Sire` (ej. `SireConfiguracion`, `SireCliente`, `SireAutenticacion`, `SireTicket`, `SirePropuestaVenta`).
+  - Constantes o acrónimos donde corresponda: Usar `SIRE` respetando las guías de estilo de Dart.
+  - Variables y métodos (lowerCamelCase): Usar prefijo o incorporar `sire` según fluidez (ej. `sireCliente`, `obtenerSireToken`).
+  - **Excepción de integración API:** No alterar nombres de propiedades o campos que coincidan exactamente con el contrato JSON o parámetros HTTP de la API de SUNAT (ej. `numTicket`, `fecInicio`, `codEstado`, `nomArchivoReporte`), preservando la compatibilidad de serialización y deserialización.
+
+

@@ -4,10 +4,10 @@
 /// de autenticación y manejo de errores de la API REST del SIRE.
 library;
 
-/// Clase base para inicialización del cliente SIRE SUNAT.
-
-class Awesome {
-  /// Indicador de inicialización base.
-  bool get isAwesome => true;
+/// Clase base para componentes y clientes del SIRE SUNAT.
+class SireBase {
+  /// Indicador de inicialización base del componente.
+  bool get estaActivo => true;
 }
+
 

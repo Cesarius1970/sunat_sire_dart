@@ -2,15 +2,12 @@ import 'package:sunat_sire_dart/sunat_sire_dart.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('A group of tests', () {
-    final awesome = Awesome();
+  group('Pruebas base de sunat_sire_dart', () {
+    final sireBase = SireBase();
 
-    setUp(() {
-      // Additional setup goes here.
-    });
-
-    test('First Test', () {
-      expect(awesome.isAwesome, isTrue);
+    test('Verificar inicialización de SireBase', () {
+      expect(sireBase.estaActivo, isTrue);
     });
   });
 }
+

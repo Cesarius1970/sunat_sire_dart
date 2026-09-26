@@ -114,4 +114,30 @@ Configuración pub.dev completada:
 - Verificación con dart pub publish --dry-run y dart analyze exitosa.
 ```
 
+---
+
+## Interacción #6
+- **Fecha:** 2026-09-26 09:29:53 -05:00
+- **Solicitud del usuario:**
+```text
+Pon como regla que debe usarse el idioma español y se debe usar el prefijo "SIRE" o "Sire" según corresponda en la nomenclatura de objetos, siempre y cuando no colisione o altere la gestión con el API de SUNAT ni las reglas de casing de Dart/Flutter.
+```
+- **Acciones técnicas:**
+  - Registro de reglas de idioma (español) y convención de prefijos (`Sire`/`SIRE`/`sire`) en `AGENTS.md` y `GEMINI.md`.
+  - Excepción documentada: preservación de nombres de atributos/parámetros en contratos JSON de la API SUNAT.
+  - Refactorización de componentes base (`Awesome` -> `SireBase`, `estaActivo`) y actualización de ejemplos y pruebas.
+  - Actualización de sección de convenciones en `doc/MANUAL_TECNICO.md`.
+  - Verificación mediante `dart analyze` y `dart test`.
+  - Generación de commit bajo Conventional Commits.
+- **Respuesta del agente:**
+```text
+Reglas de idioma y nomenclatura fijadas:
+- Idioma español para variables, clases, métodos, comentarios y documentación.
+- Prefijo "Sire" / "SIRE" para clases, enums y constantes respetando normas de Dart.
+- Respeto estricto a las claves JSON del API SUNAT.
+- Refactorización a SireBase aplicada en lib/, example/ y test/.
+- AGENTS.md, GEMINI.md, doc/MANUAL_TECNICO.md y doc/HISTORICO_PROMPTS.md sincronizados.
+```
+
+
 

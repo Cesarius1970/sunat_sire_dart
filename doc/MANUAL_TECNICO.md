@@ -25,9 +25,14 @@ sunat_sire_dart/
 │   └── sunat_sire_dart_example.dart # Ejemplos de uso
 ├── AGENTS.md                 # Reglas del proyecto para agentes
 ├── GEMINI.md                 # Enlace/copia de reglas para asistentes AI
+├── AUTHORS                   # Autoría oficial del proyecto
+├── LICENSE                   # Licencia MIT con copyright de César A Vergara Buenaventura
+├── CHANGELOG.md              # Registro de versiones y cambios del paquete
+├── README.md                 # Documentación principal para pub.dev
 ├── analysis_options.yaml     # Reglas de linter Dart
 └── pubspec.yaml              # Dependencias y metadata del paquete Dart
 ```
+
 
 ---
 
@@ -79,3 +84,16 @@ La arquitectura seguirá los siguientes módulos especializados:
 
 - Cada nuevo archivo, clase, algoritmo o refactorización debe documentarse en este manual.
 - Las funciones deben contar con documentación interna DartDoc (`///`) siguiendo las directrices de Effective Dart.
+
+---
+
+## 6. Licencia, Autoría y Publicación en pub.dev
+
+- **Autor:** César A Vergara Buenaventura (`cesarvergarab@gmail.com`).
+- **Licencia:** MIT (archivo `LICENSE`).
+- **Verificación pub.dev:**
+  - `pubspec.yaml` incluye `description` (longitud óptima 60-180 caracteres), `repository`, `issue_tracker`, `homepage`, `topics` y `environment`.
+  - `CHANGELOG.md` documenta la versión `0.1.0`.
+  - `README.md` estructurado según directrices oficiales de pub.dev con ejemplos y badges.
+  - Validación con `dart pub publish --dry-run` requerida antes de cada release.
+

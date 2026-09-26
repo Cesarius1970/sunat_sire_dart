@@ -33,3 +33,12 @@
 2. **Simplicidad primero**: Código mínimo necesario, sin abstracciones especulativas ni configurabilidad no solicitada.
 3. **Cambios quirúrgicos**: Tocar únicamente lo requerido por la tarea, respetar estilo existente y no alterar código ajeno que no esté roto.
 4. **Ejecución guiada por metas**: Criterios de éxito verificables y pruebas antes de dar por cerrada una tarea.
+
+## Reglas de Documentación Obligatoria
+- **Histórico de Prompts (`doc/HISTORICO_PROMPTS.md`)**:
+  - En cada interacción, registrar de forma numerada y secuencial la solicitud del usuario, las acciones técnicas y la respuesta emitida.
+  - Mantener este archivo permanentemente actualizado al finalizar cada interacción.
+- **Manual Técnico (`doc/MANUAL_TECNICO.md`)**:
+  - Mantener documentada la arquitectura, estructura de archivos, módulos y algoritmos del proyecto.
+  - Generar comentarios de documentación pertinentes (`///`) en el código fuente para alimentar el manual técnico.
+

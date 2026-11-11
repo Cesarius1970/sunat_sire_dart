@@ -169,3 +169,17 @@ Las pruebas cubren:
 - Nomenclatura y tramas de archivos según RS 112-2021.
 - Ciclo de compresión y descompresión ZIP.
 - Mocks HTTP para flujo de token OAuth2, consultas RVIE y manejo de tickets.
+
+---
+
+## 6. Documentación de Conocimiento de Código y Brechas API (`docs/codebase/`)
+
+El directorio `docs/codebase/` aloja la auditoría arquitectónica y comparativa frente a la especificación oficial de los Servicios Web API del SIRE de SUNAT:
+- `STACK.md`: Entorno Dart (`^3.11.1`), dependencias de producción (`http`, `archive`, `sunat_cpe_dart`) y herramientas de desarrollo.
+- `STRUCTURE.md`: Mapa de directorios, puntos de entrada y límites modulares.
+- `ARCHITECTURE.md`: Flujo de sistema, responsabilidades por capa y riesgos arquitectónicos.
+- `CONVENTIONS.md`: Reglas de idioma español, prefijo `Sire`, manejo de errores y pruebas.
+- `INTEGRATIONS.md`: Inventario de integraciones y matriz detallada endpoint por endpoint frente a SUNAT (protocolo TUS.io, rutas `rvierce`, paginación, nomenclatura RS 112-2021).
+- `TESTING.md`: Estrategia de aislamiento con `MockClient` y brechas de cobertura actuales.
+- `CONCERNS.md`: Riesgos priorizados, deuda técnica, seguridad, escalabilidad y decisiones abiertas (`[ASK USER]`).
+

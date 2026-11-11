@@ -215,3 +215,23 @@ Sube este proyectoa github y publicalo en pub.dev
 Listo. ¿Qué hacemos?
 ```
 
+---
+
+## Interacción #10
+- **Fecha:** 2026-11-11 15:18:52 -05:00
+- **Solicitud del usuario:**
+```text
+/karpathy-guidelines-12
+```
+- **Acciones técnicas:**
+  - Activación de las 12 reglas extendidas de Karpathy en la sesión.
+  - Registro de la interacción #10 en `doc/HISTORICO_PROMPTS.md`.
+  - Generación de commit en Git bajo estándar Conventional Commits (`docs: registrar interacción #10 en histórico de prompts`).
+- **Respuesta del agente:**
+```text
+12 reglas Karpathy activas. Pensar antes de codificar, simplicidad, cambios quirúrgicos, metas verificables, leer antes de escribir, respetar convenciones y fallar ruidosamente ante dudas.
+
+Indica tarea.
+```
+
+

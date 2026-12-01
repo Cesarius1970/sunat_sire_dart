@@ -4,7 +4,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:sunat_cpe_dart/sunat_cpe_dart.dart' as cpe;
 import 'package:sunat_sire_dart/sunat_sire_dart.dart';
 import 'package:test/test.dart';
 
@@ -71,15 +70,17 @@ void main() {
       );
     });
 
-    test('Interoperabilidad con sunat_cpe_dart', () {
-      final cpeCert = cpe.CPE_CertificadoDigital.mockPruebas();
-      final sireCert = SireCertificadoDigital.desdeCpeCertificado(cpeCert);
+    test('Creación de certificado desde bytes', () {
+      final bytes = utf8.encode('certificado-binario-prueba');
+      final sireCert = SireCertificadoDigital.desdeBytes(
+        bytes,
+        clave: 'secret',
+      );
 
-      expect(sireCert.esMock, isTrue);
-      expect(sireCert.certificadoBase64, equals(cpeCert.certificadoBase64));
-
-      final exportadoCpe = sireCert.aCpeCertificado();
-      expect(exportadoCpe.esMock, isTrue);
+      expect(sireCert.esMock, isFalse);
+      expect(sireCert.certificadoBase64, equals(base64Encode(bytes)));
+      expect(sireCert.bytesCertificado, equals(bytes));
+      expect(sireCert.clave, equals('secret'));
     });
   });
 

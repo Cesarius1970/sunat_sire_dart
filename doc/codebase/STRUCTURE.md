@@ -24,7 +24,7 @@
 | Boundary | What belongs here | What must not be here |
 |----------|-------------------|------------------------|
 | `lib/src/config/` | Environment URLs (`SireEntorno`), SOL/OAuth credentials (`SireCredenciales`), timeout/header config (`SireConfiguracion`) | HTTP calls, business logic, or flat-file formatting |
-| `lib/src/seguridad/` | Certificate container (`SireCertificadoDigital`), environment mock guard, `sunat_cpe_dart` adapter | Direct network transport or OAuth token exchange |
+| `lib/src/seguridad/` | Certificate container (`SireCertificadoDigital`) and environment mock guard | Direct network transport or OAuth token exchange |
 | `lib/src/autenticacion/` | OAuth 2.0 token model (`SireToken`), token request/caching (`SireServicioAutenticacionImpl`) | Book-specific (RVIE/RCE) endpoint paths or payload parsing |
 | `lib/src/comunicacion/` | Authenticated HTTP wrapper (`SireClienteHttp`) handling `Bearer` headers, JSON POST, and multipart uploads | Domain model serialization or flat-file pipe generation |
 | `lib/src/catalogos/` | SUNAT parametric enums (`SireCatalogo01..07`, customs, statuses, adjustment types) | Mutable state, I/O, or HTTP logic |
@@ -37,7 +37,7 @@
 
 - File naming pattern: `snake_case` in Spanish prefixed with `sire_` inside `lib/src/` (e.g., `sire_cliente_http.dart`, `sire_rce_servicio.dart`, `sire_catalogo_01_tipo_documento.dart`).
 - Directory organization pattern: Feature and domain-layer hybrid under `lib/src/` (`config`, `seguridad`, `autenticacion`, `comunicacion`, `catalogos`, `modelos`, `generador`, `rvie`, `rce`, `tickets`).
-- Import aliasing or path conventions: Internal files in `lib/src/` use relative imports (`../modelos/sire_ticket.dart`); external package `sunat_cpe_dart` is aliased as `cpe` and `package:http/http.dart` as `http`; sub-barrels (`sire_catalogos.dart`, `sire_modelos.dart`, `sire_generador.dart`) aggregate exports for `lib/sunat_sire_dart.dart`.
+- Import aliasing or path conventions: Internal files in `lib/src/` use relative imports (`../modelos/sire_ticket.dart`); `package:http/http.dart` is aliased as `http`; sub-barrels (`sire_catalogos.dart`, `sire_modelos.dart`, `sire_generador.dart`) aggregate exports for `lib/sunat_sire_dart.dart`.
 
 ### 5) Evidence
 

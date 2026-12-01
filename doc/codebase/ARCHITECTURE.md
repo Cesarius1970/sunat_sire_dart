@@ -31,7 +31,7 @@
 | Facade (`SireCliente`) | Dependency wiring, `.produccion()` / `.pruebas()` factories, `cerrar()` lifecycle | Endpoint paths, JSON decoding, flat-file formatting | `lib/src/sire_cliente.dart` |
 | Auth (`autenticacion/`) | OAuth 2.0 password grant, in-memory `_tokenCache`, 60s expiry buffer | SIRE book endpoints, certificate validation | `lib/src/autenticacion/sire_servicio_autenticacion.dart`, `lib/src/autenticacion/sire_token.dart` |
 | Transport (`comunicacion/`) | Bearer header injection, `get`/`postJson`/`postArchivo`, timeout, `resolverCertificado` | Business rules, flat-file pipe layout, JSON-to-DTO mapping | `lib/src/comunicacion/sire_cliente_http.dart` |
-| Security (`seguridad/`) | X.509/PKCS#12 metadata wrapper, Production mock block, `sunat_cpe_dart` conversion | Actual TLS handshake or cryptographic XML/ZIP signing | `lib/src/seguridad/sire_certificado_digital.dart` |
+| Security (`seguridad/`) | Optional X.509/PKCS#12 metadata wrapper and Production mock block | Actual TLS handshake or cryptographic XML/ZIP signing | `lib/src/seguridad/sire_certificado_digital.dart` |
 | Domain Services (`rvie/`, `rce/`, `tickets/`) | Endpoint routing, orchestrating flat-file/ZIP creation, mapping HTTP responses to `SireRespuestaApi<T>` | Token caching or raw `http.Client` lifecycle | `lib/src/rvie/sire_rvie_servicio.dart`, `lib/src/rce/sire_rce_servicio.dart`, `lib/src/tickets/sire_ticket_servicio.dart` |
 | Generators (`generador/`) | Filename formatting, pipe-delimited `|` serialization, UTF-8 ZIP compression/extraction | Network I/O, credentials, or environment state | `lib/src/generador/sire_nomenclatura_archivo.dart`, `lib/src/generador/sire_generador_trama.dart` |
 | Models & Catalogs (`modelos/`, `catalogos/`) | Immutable DTOs, JSON serialization (`desdeJson`/`aJson`), SUNAT catalog enums | Stateful services or HTTP calls | `lib/src/modelos/sire_comprobante.dart`, `lib/src/catalogos/sire_catalogos.dart` |
@@ -43,7 +43,6 @@
 | Facade | `lib/src/sire_cliente.dart` | Single ergonomic entry point (`cliente.rvie`, `cliente.rce`, `cliente.tickets`) |
 | Abstract Interface + `Impl` | `SireServicioAutenticacion`, `SireRvieServicio`, `SireRceServicio`, `SireTicketServicio` | Decouples contracts for mocking and future SUNAT API version changes |
 | Result Wrapper (`SireRespuestaApi<T>`) | `lib/src/modelos/sire_respuesta_api.dart` | Returns HTTP status, error message, and raw body without throwing on non-200 SIRE responses |
-| Bidirectional Adapter | `SireCertificadoDigital.desdeCpeCertificado` / `aCpeCertificado` | Shares certificate instances seamlessly with `package:sunat_cpe_dart` |
 | Constructor Dependency Injection | `SireCliente(..., clienteHttp: mockClient)` | Enables deterministic unit testing with `package:http/testing.dart` `MockClient` |
 
 ### 5) Known Architectural Risks

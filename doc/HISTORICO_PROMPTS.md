@@ -367,3 +367,21 @@ Marca como resuelto o elimina los pendientes en @doc/codebase/CONCERNS.md
 ```text
 Todos los ítems en doc/codebase/CONCERNS.md marcados como Resolved y cambios confirmados en feature/sire-v0.2.0.
 ```
+
+---
+
+## Interacción #18
+- **Fecha:** 2026-12-01 12:24:06 -05:00
+- **Solicitud del usuario:**
+```text
+Quitar sunat_cpe_dart
+```
+- **Acciones técnicas:**
+  - Eliminación de `sunat_cpe_dart` de `pubspec.yaml` (dejando únicamente `archive` y `http` como dependencias de producción).
+  - Eliminación de los métodos adaptadores `desdeCpeCertificado` y `aCpeCertificado` en `lib/src/seguridad/sire_certificado_digital.dart`.
+  - Actualización de `test/sunat_sire_dart_test.dart` (prueba `SireCertificadoDigital.desdeBytes`), `example/sunat_sire_dart_example.dart`, `AGENTS.md`, `GEMINI.md`, `CHANGELOG.md`, `doc/MANUAL_TECNICO.md` y `doc/codebase/*`.
+  - Verificación con `dart pub get`, `dart analyze`, `dart test`, `dart run example/sunat_sire_dart_example.dart` y `dart pub publish --dry-run`.
+- **Respuesta del agente:**
+```text
+Dependencia sunat_cpe_dart eliminada por completo del paquete y su documentación, con todas las pruebas y validaciones pasando sin advertencias.
+```

@@ -18,7 +18,6 @@ environment:
 dependencies:
   archive: ^4.3.0
   http: ^1.6.0
-  sunat_cpe_dart: ^0.1.0
 
 
 dev_dependencies:

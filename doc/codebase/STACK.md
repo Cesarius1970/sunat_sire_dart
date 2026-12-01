@@ -17,7 +17,6 @@
 |------------|---------|----------------|----------|
 | `http` | `^1.6.0` | HTTP/REST transport (`GET`, JSON `POST`, `MultipartRequest`) for SUNAT OAuth2 and SIRE endpoints | `pubspec.yaml`, `lib/src/comunicacion/sire_cliente_http.dart`, `lib/src/autenticacion/sire_servicio_autenticacion.dart` |
 | `archive` | `^4.3.0` (locked `4.5.2`) | In-memory ZIP compression and `.txt` extraction for SIRE flat-file payloads | `pubspec.yaml`, `pubspec.lock`, `lib/src/generador/sire_empaquetador_zip.dart` |
-| `sunat_cpe_dart` | `^0.1.0` | Interoperability adapter for X.509/PKCS#12 digital certificate models (`CPE_CertificadoDigital`) | `pubspec.yaml`, `lib/src/seguridad/sire_certificado_digital.dart` |
 
 ### 3) Development Toolchain
 

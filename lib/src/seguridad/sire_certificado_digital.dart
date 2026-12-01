@@ -2,7 +2,6 @@
 // Todos los derechos reservados. Uso sujeto a la licencia en el archivo LICENSE.
 
 import 'dart:convert';
-import 'package:sunat_cpe_dart/sunat_cpe_dart.dart' as cpe;
 import '../config/sire_entorno.dart';
 
 /// Excepción lanzada cuando ocurre un error en la validación o uso de certificados digitales.
@@ -16,8 +15,7 @@ class SireExcepcionCertificado implements Exception {
   String toString() => 'SireExcepcionCertificado: $mensaje';
 }
 
-/// Representa el certificado digital X.509 / PKCS#12 empleado para autenticación mTLS,
-/// validación de emisor o firma electrónica complementaria en servicios de SUNAT.
+/// Representa el certificado digital X.509 / PKCS#12 opcional para validación por entorno.
 class SireCertificadoDigital {
   /// Contenido del certificado en Base64 o PEM.
   final String certificadoBase64;
@@ -57,35 +55,14 @@ class SireCertificadoDigital {
     );
   }
 
-  /// Adaptador desde el certificado digital oficial del paquete `sunat_cpe_dart`.
-  factory SireCertificadoDigital.desdeCpeCertificado(
-      cpe.CPE_CertificadoDigital cpeCertificado) {
-    return SireCertificadoDigital(
-      certificadoBase64: cpeCertificado.certificadoBase64,
-      clavePrivadaPem: cpeCertificado.clavePrivadaPem,
-      clave: cpeCertificado.clave,
-      esMock: cpeCertificado.esMock,
-    );
-  }
-
   /// Certificado Mock para desarrollo y pruebas en entorno Beta de SUNAT.
   ///
-  /// **Advertencia:** Su uso en Producción arrojará una [SireExcepcionCertificado].
+  /// **Advertencia:** Su uso explícito en Producción arrojará una [SireExcepcionCertificado].
   factory SireCertificadoDigital.mockPruebas() {
     return const SireCertificadoDigital(
       certificadoBase64:
           'MIIE+zCCA+OgAwIBAgIUQWEzREVG...CERTIFICADO_MOCK_SUNAT_SIRE_BETA...',
       esMock: true,
-    );
-  }
-
-  /// Convierte a la estructura compatible de `sunat_cpe_dart`.
-  cpe.CPE_CertificadoDigital aCpeCertificado() {
-    return cpe.CPE_CertificadoDigital(
-      certificadoBase64: certificadoBase64,
-      clavePrivadaPem: clavePrivadaPem,
-      clave: clave,
-      esMock: esMock,
     );
   }
 
@@ -96,7 +73,7 @@ class SireCertificadoDigital {
     if (entorno.esProduccion && esMock) {
       throw const SireExcepcionCertificado(
         'El certificado Mock está terminantemente prohibido en el entorno de Producción. '
-        'Proporcione un certificado digital válido emitido por una entidad certificadora.',
+        'Proporcione un certificado digital válido o omita el parámetro en SIRE.',
       );
     }
   }

@@ -16,6 +16,7 @@
 - **Configuración y certificado digital:**
   - Soporte de `urlBaseSirePersonalizada` y `urlSeguridadPersonalizada` en `SireConfiguracion` y constructores de `SireCliente`.
   - Certificado digital opcional (`null` permitido en Producción y Pruebas; rechazo explícito si se pasa `SireCertificadoDigital.mockPruebas()` en Producción).
+  - **Eliminación de `sunat_cpe_dart`** (cambio incompatible: se remueven `SireCertificadoDigital.desdeCpeCertificado` y `aCpeCertificado` al no requerirse firma CPE en la API REST del SIRE).
 
 ## 0.1.1
 

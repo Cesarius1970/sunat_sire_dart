@@ -9,7 +9,6 @@
 | SUNAT API Seguridad (`api-seguridad.sunat.gob.pe`) | External REST API | Issue OAuth 2.0 Bearer access tokens (`grant_type=password`) using SOL credentials + `client_id` / `client_secret` | OAuth 2.0 Password Grant (`application/x-www-form-urlencoded`) | High | `lib/src/config/sire_entorno.dart`, `lib/src/autenticacion/sire_servicio_autenticacion.dart` |
 | SUNAT API SIRE Producción (`api-sire.sunat.gob.pe/v1/contribuyente/migeigv`) | External REST API | Production RVIE (`140400`) and RCE (`080400` / `080500`) proposals, replacements, preliminaries, and tickets | OAuth 2.0 `Bearer` token (+ local `SireCertificadoDigital` guard) | High | `lib/src/config/sire_entorno.dart`, `lib/src/comunicacion/sire_cliente_http.dart` |
 | SUNAT API SIRE Pruebas (`api-sire-beta.sunat.gob.pe/v1/contribuyente/migeigv`) | External REST API | Beta/homologation target configured for `SireEntorno.pruebas` (note: public availability on SUNAT infrastructure is unverified/unreliable; see Extended Section) | OAuth 2.0 `Bearer` token | Medium | `lib/src/config/sire_entorno.dart` |
-| `sunat_cpe_dart` (`^0.1.0`) | Dart Package Integration | Bidirectional conversion between `SireCertificadoDigital` and `CPE_CertificadoDigital` | In-memory object adapter | Low | `pubspec.yaml`, `lib/src/seguridad/sire_certificado_digital.dart` |
 
 ### 2) Data Stores
 

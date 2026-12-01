@@ -6,7 +6,7 @@
 - **RVIE**: Registro de Ventas e Ingresos Electrónico (libro `140000` / archivo `140400`).
 - **RCE**: Registro de Compras Electrónico nacional (`080000` / archivo `080400`) y sujetos no domiciliados (`080500`).
 
-La biblioteca implementa autenticación OAuth 2.0 (`Bearer`) con reintento único ante HTTP `401`, carga resumible **TUS 1.0.0** (`POST` + `PATCH` por bloques), nomenclatura reglamentaria de 33 caracteres según R.S. N° 112-2021/SUNAT, tramas especializadas (Anexos 3, 9 y 11) empaquetadas en ZIP, seguimiento de tickets (`00..06`) con backoff exponencial y adaptador opcional para `sunat_cpe_dart`.
+La biblioteca implementa autenticación OAuth 2.0 (`Bearer`) con reintento único ante HTTP `401`, carga resumible **TUS 1.0.0** (`POST` + `PATCH` por bloques), nomenclatura reglamentaria de 33 caracteres según R.S. N° 112-2021/SUNAT, tramas especializadas (Anexos 3, 9 y 11) empaquetadas en ZIP, seguimiento de tickets (`00..06`) con backoff exponencial y validación opcional de certificados por entorno.
 
 ---
 
@@ -23,7 +23,7 @@ sunat_sire_dart/
 │   └── src/
 │       ├── sire_cliente.dart         # Fachada principal (padron, rvie, rce, tickets)
 │       ├── config/                   # Entornos, credenciales y URLs personalizables
-│       ├── seguridad/                # Certificado digital opcional y adaptador sunat_cpe_dart
+│       ├── seguridad/                # Certificado digital opcional y validación por entorno
 │       ├── autenticacion/            # Token Bearer OAuth 2.0 y caché en memoria
 │       ├── catalogos/                # Catálogos oficiales SUNAT (01, 02, 03, 07, Aduana, Estado, Ajuste)
 │       ├── modelos/                  # Modelos base y especializados (RVIE, RCE, No Domiciliado, Periodo, Inconsistencia, Constancia, Ticket)
@@ -48,7 +48,7 @@ sunat_sire_dart/
 - **`SireCredenciales`**: RUC, usuario SOL, clave SOL, Client ID y Client Secret.
 
 ### 3.2 Seguridad (`lib/src/seguridad/`)
-- **`SireCertificadoDigital`**: Opcional (`null` permitido en Producción y Pruebas, ya que la API REST del SIRE autentica con OAuth 2.0 Bearer). Si se pasa `mockPruebas()` explícitamente en Producción, `validarParaEntorno` lanza `SireExcepcionCertificado`. Mantiene interoperabilidad bidireccional con `sunat_cpe_dart`.
+- **`SireCertificadoDigital`**: Opcional (`null` permitido en Producción y Pruebas, ya que la API REST del SIRE autentica con OAuth 2.0 Bearer). Si se pasa `mockPruebas()` explícitamente en Producción, `validarParaEntorno` lanza `SireExcepcionCertificado`.
 
 ### 3.3 Transporte HTTP (`lib/src/comunicacion/sire_cliente_http.dart`)
 - Inyecta `Authorization: Bearer ...` con prioridad sobre `encabezadosPersonalizados`.

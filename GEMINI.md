@@ -14,7 +14,6 @@ Cliente Dart puro para la API del Sistema Integrado de Registros Electrónicos (
 
 - `lib/sunat_sire_dart.dart` es el único barrel público; exportar ahí todo símbolo público nuevo y usar imports relativos dentro de `lib/src/`.
 - `SireCliente` (`lib/src/sire_cliente.dart`) es la fachada principal (`padron`, `rvie`, `rce`, `tickets`) y comparte un único `http.Client` entre `SireServicioAutenticacionImpl` y `SireClienteHttp`, cerrado mediante `cerrar()`.
-- `sunat_cpe_dart` solo actúa como adaptador DTO bidireccional en `lib/src/seguridad/sire_certificado_digital.dart`.
 - `SireClienteHttp` (`lib/src/comunicacion/sire_cliente_http.dart`) gestiona TUS 1.0.0 (`subirArchivoTus`), reintento único HTTP `401`, validación `periodoTributario` (`^\d{6}$`) y `decodificarJsonSeguro`; los servicios envuelven fallos en `SireRespuestaApi.fallida`, mientras autenticación y certificados lanzan excepciones.
 
 ## INVARIANTS

@@ -53,7 +53,6 @@ void main() {
   print('Línea de trama RVIE generada:\n$trama');
 
   // 5. En la API REST del SIRE, el certificado digital es opcional (OAuth 2.0 Bearer).
-  // El adaptador SireCertificadoDigital sigue disponible para interoperar con sunat_cpe_dart.
   final certMock = SireCertificadoDigital.mockPruebas();
   print('Certificado mock activo (solo para entorno de pruebas): ${certMock.esMock}');
 

@@ -313,3 +313,21 @@ Traslada @docs/codebase a @doc y registra el cambio para el futuro no existans d
 ```text
 Traslado de docs/codebase/ a doc/codebase/ completado, referencias actualizadas, regla anti-duplicidad registrada en AGENTS.md/GEMINI.md y advertencia de carpeta plural resuelta en dart pub publish --dry-run.
 ```
+
+---
+
+## Interacción #15
+- **Fecha:** 2026-12-01 11:58:14 -05:00
+- **Solicitud del usuario:**
+```text
+/git-commit -> Si (restaurar permisos 100644 en 19 archivos e ignorar .obsidian/)
+```
+- **Acciones técnicas:**
+  - Restauración de permisos `100644` en 19 archivos con cambios exclusivos de modo en el árbol de trabajo.
+  - Exclusión de `.obsidian/` en `.gitignore`.
+  - Registro de la interacción #15 en `doc/HISTORICO_PROMPTS.md` y commit bajo Conventional Commits.
+  - Verificación de árbol limpio (`git status --porcelain`), `dart analyze`, `dart test` y `dart pub publish --dry-run`.
+- **Respuesta del agente:**
+```text
+Permisos restaurados, .obsidian/ agregado a .gitignore, commit generado y validación limpia con 0 advertencias en dart pub publish --dry-run.
+```

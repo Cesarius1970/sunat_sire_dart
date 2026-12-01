@@ -1,6 +1,6 @@
 name: sunat_sire_dart
 description: Cliente Dart para la API del Sistema Integrado de Registros Electrónicos (SIRE) de SUNAT Perú (RVIE y RCE).
-version: 0.1.1
+version: 0.2.0
 repository: https://github.com/Cesarius1970/sunat_sire_dart
 issue_tracker: https://github.com/Cesarius1970/sunat_sire_dart/issues
 homepage: https://github.com/Cesarius1970/sunat_sire_dart

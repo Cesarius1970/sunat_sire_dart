@@ -13,14 +13,15 @@ Cliente Dart puro para la API del Sistema Integrado de Registros Electrónicos (
 ## ARCHITECTURE
 
 - `lib/sunat_sire_dart.dart` es el único barrel público; exportar ahí todo símbolo público nuevo y usar imports relativos dentro de `lib/src/`.
-- `SireCliente` (`lib/src/sire_cliente.dart`) es la fachada principal con inyección de `http.Client` por constructor; `sunat_cpe_dart` solo actúa como adaptador DTO bidireccional en `lib/src/seguridad/sire_certificado_digital.dart`.
-- `SireClienteHttp` (`lib/src/comunicacion/sire_cliente_http.dart`) retorna `http.Response` crudo sin lanzar `SireExcepcionHttp` ni reintentar HTTP 401; los servicios (`rvie`, `rce`, `tickets`) envuelven fallos en `SireRespuestaApi.fallida`, mientras autenticación y certificados lanzan excepciones.
+- `SireCliente` (`lib/src/sire_cliente.dart`) es la fachada principal (`padron`, `rvie`, `rce`, `tickets`) y comparte un único `http.Client` entre `SireServicioAutenticacionImpl` y `SireClienteHttp`, cerrado mediante `cerrar()`.
+- `sunat_cpe_dart` solo actúa como adaptador DTO bidireccional en `lib/src/seguridad/sire_certificado_digital.dart`.
+- `SireClienteHttp` (`lib/src/comunicacion/sire_cliente_http.dart`) gestiona TUS 1.0.0 (`subirArchivoTus`), reintento único HTTP `401`, validación `periodoTributario` (`^\d{6}$`) y `decodificarJsonSeguro`; los servicios envuelven fallos en `SireRespuestaApi.fallida`, mientras autenticación y certificados lanzan excepciones.
 
 ## INVARIANTS
 
-- Preservar exactamente los nombres de campos JSON y parámetros HTTP del contrato SUNAT (ej. `numTicket`, `fecInicio`, `codEstado`, `nomArchivoReporte`, `perTributario`) sin renombrarlos al español.
-- En `SireEntorno.produccion`, toda operación mutante (`aceptar*`, `reemplazar*`, `registrarPreliminar*`) debe rechazar certificados `null` o `esMock == true` con `SireExcepcionCertificado`; en `SireEntorno.pruebas`, `null` resuelve a `SireCertificadoDigital.mockPruebas()`.
-- Las tramas planas RVIE (36 columnas en `SireComprobante.aTramaRvie`) y RCE (41 columnas en `SireGeneradorTrama.generarTramaRce`) usan delimitador `|`, saltos `\r\n` sin salto final, montos con 2 decimales y el `.txt` dentro del `.zip` con el mismo nombre base del paquete.
+- Preservar exactamente los nombres de campos JSON y parámetros HTTP del contrato SUNAT (ej. `numTicket`, `fecInicio`, `codEstado`, `nomArchivoReporte`, `perTributario`, `page`, `perPage`) sin renombrarlos al español.
+- El certificado digital es opcional (`SireCertificadoDigital?` por defecto `null`) en Producción y Pruebas; si se pasa `SireCertificadoDigital.mockPruebas()` explícitamente en `SireEntorno.produccion`, lanzar `SireExcepcionCertificado`.
+- La nomenclatura R.S. N° 112-2021/SUNAT en `SireNomenclaturaArchivo` genera 33 caracteres base (+2 de correlativo cuando `CC=03`); las tramas RVIE (`SireComprobanteRvie`, 36 cols), RCE (`SireComprobanteRce`, 41 cols) y No Domiciliados (`SireComprobanteNoDomiciliado`, 36 cols) usan delimitador `|`, fechas `DD/MM/YYYY`, saltos `\r\n` sin salto final y montos con 2 decimales.
 
 ## CONVENTIONS
 
@@ -33,18 +34,16 @@ Cliente Dart puro para la API del Sistema Integrado de Registros Electrónicos (
 
 ## ANTI-PATTERNS
 
-- No asumir que `SireCertificadoDigital` configura mTLS o firma criptográfica en `SireClienteHttp`: solo valida la política por entorno y `mockPruebas()` contiene Base64 sintético no decodificable.
-- No asumir que `SireCliente.cerrar()` cierra el `http.Client` interno de `SireServicioAutenticacionImpl` cuando no se inyecta `clienteHttp`; inyectar un `http.Client` compartido si se requiere cierre determinístico.
-- No asumir que los endpoints actuales de tickets, reemplazo (`multipart` vs TUS.io), paginación, `jsonDecode` sobre HTTP 200 o la nomenclatura de 35 caracteres coinciden con producción SUNAT sin revisar `docs/codebase/CONCERNS.md` e `INTEGRATIONS.md`.
-- No resolver silenciosamente las decisiones marcadas `[ASK USER]` en `docs/codebase/CONCERNS.md`; consultar al usuario antes de implementarlas.
+- No asumir que `SireCertificadoDigital` configura mTLS o firma criptográfica en `SireClienteHttp`: SIRE REST autentica vía OAuth 2.0 Bearer y `mockPruebas()` contiene Base64 sintético no decodificable.
+- No asumir que `api-sire-beta.sunat.gob.pe` está disponible públicamente en SUNAT; usar `urlBaseSirePersonalizada` en `SireConfiguracion` o `MockClient` para pruebas.
+- No usar `multipart/form-data` ni nombres de 35 caracteres base para cargas de propuesta en SIRE; usar `subirArchivoTus` (TUS 1.0.0) y 33 caracteres base.
 - No ejecutar `git add .` ni `git add -A` sin inspeccionar cambios de fin de línea (CRLF/LF) en el árbol de trabajo.
 
 ## VALIDATION
 
-- Ejecutar `dart analyze` (0 issues bajo `package:lints/recommended.yaml`) y `dart test` antes de cerrar cualquier cambio de código.
-- Los tests HTTP actuales en `test/sunat_sire_dart_test.dart` usan `MockClient` con coincidencia laxa de subcadenas en URL y fijan la nomenclatura actual de 35 caracteres; agregar pruebas específicas al corregir rutas, errores HTTP o flujos de RCE y tickets.
+- Ejecutar `dart analyze` (0 issues bajo `package:lints/recommended.yaml`), `dart test` y `dart pub publish --dry-run` antes de cerrar cambios de release.
 
 ## NOTES
 
-- `lib/src/sunat_sire_dart_base.dart` (`SireBase`) es un stub residual exportado sin uso; no agregar lógica nueva en ese archivo.
-- `GEMINI.md` duplica las reglas base del proyecto; mantenerlo alineado cuando el usuario solicite sincronizar ambos archivos.
+- `lib/src/sunat_sire_dart_base.dart` (`SireBase`) y `SireExcepcionHttp` son símbolos legados retenidos por compatibilidad; no agregar lógica nueva en `SireBase`.
+- `GEMINI.md` se mantiene sincronizado con este archivo.

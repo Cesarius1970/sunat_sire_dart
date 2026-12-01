@@ -255,3 +255,22 @@ Resumen ejecutivo de `docs/codebase/` (7 documentos generados), matriz de difere
 
 
 
+
+---
+
+## Interacción #12
+- **Fecha:** 2026-12-01 11:29:55 -05:00
+- **Solicitud del usuario:**
+```text
+/deepinit (tras activar /caveman y /karpathy-guidelines-12 en la sesión)
+```
+- **Acciones técnicas:**
+  - Investigación en paralelo (3 subagentes) de módulos core/auth/http/seguridad, servicios de dominio/modelos/catálogos/generadores y documentación/pruebas.
+  - Verificación con `dart analyze` (0 issues) y `dart test` (13/13 pasando).
+  - Actualización (upsert) del archivo raíz `AGENTS.md` preservando todas las reglas normativas explícitas e incorporando arquitectura, invariantes, anti-patrones, validación y punteros de divulgación progresiva hacia `docs/codebase/*`.
+  - Decisión explícita de no crear archivos `AGENTS.md` anidados por tamaño compacto y documentación existente.
+  - Registro de la interacción #12 en `doc/HISTORICO_PROMPTS.md` y commit selectivo bajo Conventional Commits.
+- **Respuesta del agente:**
+```text
+Resumen estructurado deepinit complete con dominios investigados, actualización de AGENTS.md, ámbitos descartados para archivos anidados y puntos sin resolver.
+```

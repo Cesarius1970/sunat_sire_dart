@@ -14,8 +14,11 @@ class SireComprobante {
   /// Código de Anotación de Registro (CAR) asignado por SUNAT (27 caracteres).
   final String? numCar;
 
-  /// RUC del emisor o contribuyente.
+  /// RUC del contribuyente / emisor.
   final String numRuc;
+
+  /// Razón social del contribuyente declarante (columna 2 de las tramas RVIE/RCE).
+  final String? nomRazonSocialEmisor;
 
   /// Código de tipo de documento del comprobante (Catálogo 02 SUNAT, ej. '01', '03', '07').
   final String codTipoCpe;
@@ -23,7 +26,7 @@ class SireComprobante {
   /// Serie del comprobante (ej. 'F001', 'B001', 'E001').
   final String numSerie;
 
-  /// Número correlativo del comprobante (hasta 8 dígitos numéricos).
+  /// Número correlativo del comprobante (hasta 10 dígitos en CAR).
   final String numCpe;
 
   /// Fecha de emisión en formato YYYY-MM-DD o DD/MM/YYYY.
@@ -38,7 +41,7 @@ class SireComprobante {
   /// Número de documento de identidad del cliente o proveedor.
   final String? numDocIdentidad;
 
-  /// Apellidos y nombres o razón social.
+  /// Apellidos y nombres o razón social del cliente o proveedor.
   final String? nomRazonSocial;
 
   /// Código de moneda (Catálogo 03 SUNAT, ej. 'PEN', 'USD').
@@ -74,6 +77,7 @@ class SireComprobante {
   const SireComprobante({
     this.numCar,
     required this.numRuc,
+    this.nomRazonSocialEmisor,
     required this.codTipoCpe,
     required this.numSerie,
     required this.numCpe,
@@ -94,6 +98,13 @@ class SireComprobante {
     this.codEstado = '1',
   });
 
+  /// Convierte cualquier valor numérico o texto en `double`.
+  static double parseMonto(dynamic valor) {
+    if (valor == null) return 0.0;
+    if (valor is num) return valor.toDouble();
+    return double.tryParse(valor.toString()) ?? 0.0;
+  }
+
   /// Tipo de comprobante tipado.
   SireCatalogo02TipoComprobante? get tipoComprobante =>
       SireCatalogo02TipoComprobante.porCodigo(codTipoCpe);
@@ -112,15 +123,12 @@ class SireComprobante {
 
   /// Deserializa desde JSON retornado por los servicios web de SUNAT.
   factory SireComprobante.desdeJson(Map<String, dynamic> json) {
-    double parseMonto(dynamic valor) {
-      if (valor == null) return 0.0;
-      if (valor is num) return valor.toDouble();
-      return double.tryParse(valor.toString()) ?? 0.0;
-    }
-
     return SireComprobante(
       numCar: json['numCar']?.toString(),
       numRuc: (json['numRuc'] ?? json['rucEmisor'] ?? '').toString(),
+      nomRazonSocialEmisor:
+          (json['nomRazonSocialEmisor'] ?? json['nomRazonSocialContribuyente'])
+              ?.toString(),
       codTipoCpe: (json['codTipoCpe'] ?? json['codTipoDoc'] ?? '01').toString(),
       numSerie: (json['numSerie'] ?? json['numSerieCpe'] ?? '').toString(),
       numCpe: (json['numCpe'] ?? json['numDoc'] ?? '').toString(),
@@ -149,6 +157,8 @@ class SireComprobante {
     return {
       if (numCar != null) 'numCar': numCar,
       'numRuc': numRuc,
+      if (nomRazonSocialEmisor != null)
+        'nomRazonSocialEmisor': nomRazonSocialEmisor,
       'codTipoCpe': codTipoCpe,
       'numSerie': numSerie,
       'numCpe': numCpe,
@@ -170,15 +180,24 @@ class SireComprobante {
     };
   }
 
-  /// Genera la línea de trama estructurada delimitada por plecas (`|`) para reemplazo en RVIE (Anexo 2).
+  /// Construye el Código de Anotación de Registro (CAR) de 27 caracteres según formato SUNAT.
+  String generarCar() {
+    final ruc = numRuc.trim().padLeft(11, '0');
+    final tipo = codTipoCpe.trim().padLeft(2, '0');
+    final serie = numSerie.trim().padLeft(4, '0');
+    final numero = numCpe.trim().padLeft(10, '0');
+    return '$ruc$tipo$serie$numero';
+  }
+
+  /// Genera la línea de trama estructurada delimitada por plecas (`|`) para reemplazo en RVIE (Anexo 3).
   String aTramaRvie() {
     return [
       numRuc,
-      nomRazonSocial ?? '',
+      nomRazonSocialEmisor ?? '',
       codPeriodoTributario(fecEmision),
       numCar ?? '',
-      fecEmision,
-      fecVcto ?? '',
+      formatearFechaSunat(fecEmision),
+      fecVcto != null ? formatearFechaSunat(fecVcto!) : '',
       codTipoCpe,
       numSerie,
       numCpe,
@@ -186,7 +205,7 @@ class SireComprobante {
       codDocIdentidad ?? '',
       numDocIdentidad ?? '',
       nomRazonSocial ?? '',
-      '', // Valor facturado exportación
+      '0.00', // Valor facturado exportación
       mtoBiGravada.toStringAsFixed(2),
       '0.00', // Descuento base imponible
       mtoIgv.toStringAsFixed(2),
@@ -212,13 +231,31 @@ class SireComprobante {
     ].join('|');
   }
 
-  /// Extrae el periodo tributario en formato YYYYMM de una fecha.
+  /// Formatea una fecha (`YYYY-MM-DD` o `DD/MM/YYYY`) al estándar `DD/MM/YYYY` requerido por los anexos SIRE.
+  static String formatearFechaSunat(String fecha) {
+    final valor = fecha.trim();
+    if (valor.isEmpty) return '';
+    final matchIso = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(valor);
+    if (matchIso != null) {
+      return '${matchIso.group(3)}/${matchIso.group(2)}/${matchIso.group(1)}';
+    }
+    return valor;
+  }
+
+  /// Extrae el periodo tributario en formato `YYYYMM` desde `YYYY-MM-DD` o `DD/MM/YYYY`.
   static String codPeriodoTributario(String fecha) {
-    final limpia = fecha.replaceAll('-', '').replaceAll('/', '');
-    if (limpia.length >= 6) {
-      if (limpia.startsWith('20')) {
-        return limpia.substring(0, 6);
-      }
+    final valor = fecha.trim();
+    final matchIso = RegExp(r'^(\d{4})-(\d{2})-\d{2}').firstMatch(valor);
+    if (matchIso != null) {
+      return '${matchIso.group(1)}${matchIso.group(2)}';
+    }
+    final matchLatam = RegExp(r'^\d{2}/(\d{2})/(\d{4})').firstMatch(valor);
+    if (matchLatam != null) {
+      return '${matchLatam.group(2)}${matchLatam.group(1)}';
+    }
+    final limpia = valor.replaceAll('-', '').replaceAll('/', '');
+    if (limpia.length == 6 && limpia.startsWith('20')) {
+      return limpia;
     }
     return '';
   }

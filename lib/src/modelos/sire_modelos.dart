@@ -5,7 +5,13 @@
 library;
 
 export 'sire_comprobante.dart';
+export 'sire_comprobante_no_domiciliado.dart';
+export 'sire_comprobante_rce.dart';
+export 'sire_comprobante_rvie.dart';
+export 'sire_constancia.dart';
+export 'sire_inconsistencia.dart';
 export 'sire_paginacion.dart';
+export 'sire_periodo.dart';
 export 'sire_propuesta_resumen.dart';
 export 'sire_respuesta_api.dart';
 export 'sire_ticket.dart';

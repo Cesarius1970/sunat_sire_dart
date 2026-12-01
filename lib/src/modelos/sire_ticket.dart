@@ -3,12 +3,16 @@
 
 import 'dart:convert';
 
-/// Estado de procesamiento del ticket asíncrono en SUNAT.
+/// Estado de procesamiento del ticket asíncrono en SUNAT (`00`..`06`).
 enum SireEstadoTicket {
-  enProceso(codigo: '01', descripcion: 'En Proceso / Pendiente'),
-  terminado(codigo: '02', descripcion: 'Terminado Satisfactoriamente'),
-  terminadoConErrores(codigo: '03', descripcion: 'Terminado con Observaciones / Errores'),
-  fallido(codigo: '04', descripcion: 'Error de Procesamiento');
+  noIniciado(codigo: '00', descripcion: 'No iniciado'),
+  cargado(codigo: '01', descripcion: 'Cargado / En cola'),
+  enValidacion(codigo: '02', descripcion: 'En validación'),
+  enProceso(codigo: '03', descripcion: 'En proceso'),
+  rechazado(codigo: '04', descripcion: 'Rechazado / Fallido'),
+  procesadoConErrores(codigo: '05', descripcion: 'Procesado con errores'),
+  terminado(codigo: '06', descripcion: 'Terminado'),
+  desconocido(codigo: '99', descripcion: 'Desconocido');
 
   final String codigo;
   final String descripcion;
@@ -18,13 +22,16 @@ enum SireEstadoTicket {
     required this.descripcion,
   });
 
+  /// Convierte el código de estado devuelto por SUNAT al valor de [SireEstadoTicket].
   static SireEstadoTicket porCodigo(String? codigo) {
-    if (codigo == null) return SireEstadoTicket.enProceso;
+    if (codigo == null || codigo.trim().isEmpty) {
+      return SireEstadoTicket.desconocido;
+    }
     final normalizado = codigo.trim().padLeft(2, '0');
     for (final estado in SireEstadoTicket.values) {
       if (estado.codigo == normalizado) return estado;
     }
-    return SireEstadoTicket.enProceso;
+    return SireEstadoTicket.desconocido;
   }
 }
 
@@ -42,7 +49,7 @@ class SireTicket {
   /// Fecha y hora de finalización del procesamiento.
   final String? fecFin;
 
-  /// Código de estado devuelto por el API (ej. '01', '02', '03').
+  /// Código de estado devuelto por el API (`00`..`06`).
   final String codEstado;
 
   /// Descripción legible devuelta por SUNAT para el estado actual.
@@ -50,6 +57,9 @@ class SireTicket {
 
   /// Nombre del archivo de reporte generado por SUNAT (ej. `LE20600000001...zip`).
   final String? nomArchivoReporte;
+
+  /// Código del tipo de archivo de reporte retornado por SUNAT (ej. `01`).
+  final String? codTipoArchivoReporte;
 
   /// Contenido en Base64 del reporte (si fue devuelto en línea por el API).
   final String? arcReporte;
@@ -64,31 +74,76 @@ class SireTicket {
     this.fecFin,
     this.desEstado,
     this.nomArchivoReporte,
+    this.codTipoArchivoReporte,
     this.arcReporte,
     this.archivosReporte = const [],
   });
 
-  /// Deserializa la respuesta JSON de consulta de ticket devuelta por SUNAT.
+  /// Deserializa la respuesta JSON de creación o consulta de ticket devuelta por SUNAT.
+  ///
+  /// Soporta formato plano y estructuras anidadas (`registros[0]`, `detalleTicket`, `archivoReporte`).
   factory SireTicket.desdeJson(Map<String, dynamic> json) {
-    final ticketNum = (json['numTicket'] ?? json['ticket'] ?? '').toString();
-    final codEst = (json['codEstado'] ?? json['codEstadoProceso'] ?? '01').toString();
+    Map<String, dynamic> fuente = json;
+    if (json['registros'] is List && (json['registros'] as List).isNotEmpty) {
+      final primero = (json['registros'] as List).first;
+      if (primero is Map<String, dynamic>) {
+        fuente = primero;
+      }
+    }
 
-    List<String> archivos = [];
-    if (json['archivos'] is List) {
-      archivos = (json['archivos'] as List)
-          .map((e) => (e is Map ? e['nomArchivo'] ?? '' : e.toString()).toString())
-          .where((e) => e.isNotEmpty)
-          .toList();
+    final detalle = fuente['detalleTicket'] is Map<String, dynamic>
+        ? fuente['detalleTicket'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+
+    final ticketNum = (fuente['numTicket'] ??
+            fuente['ticket'] ??
+            json['numTicket'] ??
+            json['ticket'] ??
+            '')
+        .toString();
+    final codEst = (fuente['codEstadoProceso'] ??
+            fuente['codEstado'] ??
+            detalle['codEstadoProceso'] ??
+            detalle['codEstado'] ??
+            '00')
+        .toString();
+
+    final List<String> archivos = [];
+    String? nomArchivoPrincipal = fuente['nomArchivoReporte']?.toString();
+    String? codTipoArchivo = fuente['codTipoArchivoReporte']?.toString();
+
+    final rawArchivos =
+        fuente['archivoReporte'] ?? fuente['archivos'] ?? detalle['archivoReporte'];
+    if (rawArchivos is List) {
+      for (final item in rawArchivos) {
+        if (item is Map) {
+          final nombre = (item['nomArchivoReporte'] ?? item['nomArchivo'] ?? '').toString();
+          if (nombre.isNotEmpty) {
+            archivos.add(nombre);
+            nomArchivoPrincipal ??= nombre;
+          }
+          codTipoArchivo ??= item['codTipoArchivoReporte']?.toString();
+        } else {
+          final nombre = item.toString();
+          if (nombre.isNotEmpty) {
+            archivos.add(nombre);
+            nomArchivoPrincipal ??= nombre;
+          }
+        }
+      }
     }
 
     return SireTicket(
       numTicket: ticketNum,
       codEstado: codEst,
-      fecInicio: json['fecInicio']?.toString(),
-      fecFin: json['fecFin']?.toString(),
-      desEstado: json['desEstado']?.toString(),
-      nomArchivoReporte: json['nomArchivoReporte']?.toString(),
-      arcReporte: json['arcReporte']?.toString(),
+      fecInicio: (fuente['fecInicio'] ?? detalle['fecInicio'])?.toString(),
+      fecFin: (fuente['fecFin'] ?? detalle['fecFin'])?.toString(),
+      desEstado:
+          (fuente['desEstadoProceso'] ?? fuente['desEstado'] ?? detalle['desEstadoProceso'])
+              ?.toString(),
+      nomArchivoReporte: nomArchivoPrincipal,
+      codTipoArchivoReporte: codTipoArchivo,
+      arcReporte: fuente['arcReporte']?.toString(),
       archivosReporte: archivos,
     );
   }
@@ -102,6 +157,8 @@ class SireTicket {
       if (fecFin != null) 'fecFin': fecFin,
       if (desEstado != null) 'desEstado': desEstado,
       if (nomArchivoReporte != null) 'nomArchivoReporte': nomArchivoReporte,
+      if (codTipoArchivoReporte != null)
+        'codTipoArchivoReporte': codTipoArchivoReporte,
       if (arcReporte != null) 'arcReporte': arcReporte,
       if (archivosReporte.isNotEmpty) 'archivos': archivosReporte,
     };
@@ -110,19 +167,19 @@ class SireTicket {
   /// Estado tipado del ticket.
   SireEstadoTicket get estado => SireEstadoTicket.porCodigo(codEstado);
 
-  /// Indica si el procesamiento en SUNAT ha culminado (con o sin observaciones).
+  /// Indica si el procesamiento en SUNAT ha culminado (`04`, `05` o `06`).
   bool get estaTerminado =>
       estado == SireEstadoTicket.terminado ||
-      estado == SireEstadoTicket.terminadoConErrores ||
-      estado == SireEstadoTicket.fallido;
+      estado == SireEstadoTicket.procesadoConErrores ||
+      estado == SireEstadoTicket.rechazado;
 
-  /// Indica si el procesamiento concluyó de manera 100% exitosa.
+  /// Indica si el procesamiento concluyó de manera 100% exitosa (`06`).
   bool get esExitoso => estado == SireEstadoTicket.terminado;
 
-  /// Indica si el proceso presentó errores u observaciones que requieren atención.
+  /// Indica si el proceso presentó errores u observaciones que requieren atención (`04` o `05`).
   bool get tieneErrores =>
-      estado == SireEstadoTicket.terminadoConErrores ||
-      estado == SireEstadoTicket.fallido;
+      estado == SireEstadoTicket.procesadoConErrores ||
+      estado == SireEstadoTicket.rechazado;
 
   /// Bytes decodificados del archivo de reporte si viene embebido en Base64.
   List<int>? get bytesReporteEmbebido {

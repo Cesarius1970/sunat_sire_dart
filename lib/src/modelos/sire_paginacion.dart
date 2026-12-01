@@ -18,21 +18,31 @@ class SirePaginacion {
     this.totalRegistros = 0,
   });
 
+  static int _parseEntero(dynamic valor, int defecto) {
+    if (valor == null) return defecto;
+    if (valor is int) return valor;
+    if (valor is num) return valor.toInt();
+    return int.tryParse(valor.toString()) ?? defecto;
+  }
+
+  /// Deserializa metadatos de paginación desde JSON de SUNAT.
   factory SirePaginacion.desdeJson(Map<String, dynamic> json) {
     return SirePaginacion(
-      numPagina: (json['numPagina'] ?? json['page'] ?? 1) as int,
-      numRegPorPagina: (json['numRegPorPagina'] ?? json['perPage'] ?? 100) as int,
-      totalRegistros: (json['totalRegistros'] ?? json['total'] ?? 0) as int,
+      numPagina: _parseEntero(json['page'] ?? json['numPagina'], 1),
+      numRegPorPagina:
+          _parseEntero(json['perPage'] ?? json['numRegPorPagina'], 100),
+      totalRegistros:
+          _parseEntero(json['totalRegistros'] ?? json['total'], 0),
     );
   }
 
+  /// Convierte a parámetros query (`page`, `perPage`) requeridos por SUNAT SIRE.
   Map<String, String> aParametrosConsulta() {
     return {
-      'numPagina': numPagina.toString(),
-      'numRegPorPagina': numRegPorPagina.toString(),
+      'page': numPagina.toString(),
+      'perPage': numRegPorPagina.toString(),
     };
   }
-
 
   /// Calcula la cantidad total de páginas requeridas para recorrer todos los registros.
   int get totalPaginas {

@@ -42,6 +42,7 @@ export 'src/generador/sire_generador.dart';
 export 'src/comunicacion/sire_cliente_http.dart';
 
 // Módulos especializados
+export 'src/padron/sire_padron_servicio.dart';
 export 'src/rce/sire_rce_servicio.dart';
 export 'src/rvie/sire_rvie_servicio.dart';
 export 'src/tickets/sire_ticket_servicio.dart';

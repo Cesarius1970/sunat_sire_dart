@@ -7,6 +7,7 @@ import 'comunicacion/sire_cliente_http.dart';
 import 'config/sire_configuracion.dart';
 import 'config/sire_credenciales.dart';
 import 'config/sire_entorno.dart';
+import 'padron/sire_padron_servicio.dart';
 import 'rce/sire_rce_servicio.dart';
 import 'rvie/sire_rvie_servicio.dart';
 import 'tickets/sire_ticket_servicio.dart';
@@ -22,6 +23,9 @@ class SireCliente {
   /// Cliente HTTP interno con interceptor de token, TUS 1.0.0 y reintento 401.
   final SireClienteHttp clienteHttp;
 
+  /// Módulo para consulta del padrón de omisos y periodos tributarios habilitados.
+  final SirePadronServicio padron;
+
   /// Módulo especializado para el Registro de Ventas e Ingresos Electrónico (RVIE).
   final SireRvieServicio rvie;
 
@@ -35,6 +39,7 @@ class SireCliente {
     required this.configuracion,
     required this.autenticacion,
     required this.clienteHttp,
+    required this.padron,
     required this.rvie,
     required this.rce,
     required this.tickets,
@@ -64,6 +69,7 @@ class SireCliente {
       configuracion: configuracion,
       autenticacion: auth,
       clienteHttp: httpHelper,
+      padron: SirePadronServicioImpl(httpHelper),
       rvie: SireRvieServicioImpl(httpHelper),
       rce: SireRceServicioImpl(httpHelper),
       tickets: SireTicketServicioImpl(httpHelper),

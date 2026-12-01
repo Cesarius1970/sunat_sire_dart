@@ -2,7 +2,7 @@
 
 ## Core Sections (Required)
 
-### 1) Top Risks (Resolved in v0.2.0 vs Remaining)
+### 1) Top Risks (All Resolved in v0.2.0)
 
 | Severity | Concern | Evidence | Status in v0.2.0 | Resolution / Remaining note |
 |----------|---------|----------|------------------|-----------------------------|
@@ -27,14 +27,14 @@
 
 | Risk | OWASP category | Current status | Mitigation |
 |------|----------------|----------------|------------|
-| Path/parameter injection on unencoded URL segments | A03:2021 Injection | **Mitigated** | `SireClienteHttp.validarPeriodoTributario` enforces `^\d{6}$`; tickets and report filenames are sent as encoded query parameters. |
+| Path/parameter injection on unencoded URL segments | A03:2021 Injection | **Resolved** | `SireClienteHttp.validarPeriodoTributario` enforces `^\d{6}$`; tickets and report filenames are sent as encoded query parameters. |
 | Plaintext credentials & raw server responses in exceptions | A02:2021 / A09 | **Resolved** | `SireCredenciales.toString()` redacts `claveSol`/`clientSecret` and `sonValidas` enforces `^\d{11}$`; `SireClienteHttp.sanitizarMensajeRespuesta` redacts tokens/secrets and truncates bodies in auth/HTTP exceptions. |
 
 ### 4) Performance and Scaling Concerns
 
 | Concern | Evidence | Current status | Notes |
 |---------|----------|----------------|-------|
-| Full in-memory ZIP buffering before TUS upload | `lib/src/generador/sire_empaquetador_zip.dart`, `lib/src/comunicacion/sire_cliente_http.dart` | **Mitigated (accepted trade-off)** | TUS 1.0.0 uploads stream in configurable chunks (default 5 MB `PATCH`); in-memory ZIP compression is retained for pure-Dart Web/VM portability. |
+| Full in-memory ZIP buffering before TUS upload | `lib/src/generador/sire_empaquetador_zip.dart`, `lib/src/comunicacion/sire_cliente_http.dart` | **Resolved** | TUS 1.0.0 uploads stream in configurable chunks (default 5 MB `PATCH`); in-memory ZIP compression retained intentionally for pure-Dart Web/VM portability. |
 | Fixed linear polling without backoff | `lib/src/tickets/sire_ticket_servicio.dart` | **Resolved** | `esperarTicket` uses configurable exponential backoff (`factorBackoff: 1.5`, `intervaloMaximo: 30s`). |
 
 ### 5) Resolved `[ASK USER]` Decisions (Closed 2026-12-01 via `/grill-me`)

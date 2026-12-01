@@ -351,3 +351,19 @@ Permisos restaurados, .obsidian/ agregado a .gitignore, commit generado y valida
 ```text
 Pendientes menores resueltos y verificados (21/21 pruebas, 0 issues en dart analyze, 0 warnings en dart pub publish --dry-run) con commit en feature/sire-v0.2.0.
 ```
+
+---
+
+## Interacción #17
+- **Fecha:** 2026-12-01 12:06:37 -05:00
+- **Solicitud del usuario:**
+```text
+Marca como resuelto o elimina los pendientes en @doc/codebase/CONCERNS.md
+```
+- **Acciones técnicas:**
+  - Actualización de estado a **Resolved** en todos los ítems restantes de `doc/codebase/CONCERNS.md` (sin pendientes abiertos).
+  - Registro de la interacción #17 en `doc/HISTORICO_PROMPTS.md` y commit bajo Conventional Commits.
+- **Respuesta del agente:**
+```text
+Todos los ítems en doc/codebase/CONCERNS.md marcados como Resolved y cambios confirmados en feature/sire-v0.2.0.
+```

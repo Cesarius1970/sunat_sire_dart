@@ -385,3 +385,20 @@ Quitar sunat_cpe_dart
 ```text
 Dependencia sunat_cpe_dart eliminada por completo del paquete y su documentación, con todas las pruebas y validaciones pasando sin advertencias.
 ```
+
+---
+
+## Interacción #19
+- **Fecha:** 2026-12-01 12:49:42 -05:00
+- **Solicitud del usuario:**
+```text
+fusionar la rama en main, luego hare push manual y publicare en pub.dev
+```
+- **Acciones técnicas:**
+  - Cambio a rama `main` y fusión fast-forward desde `feature/sire-v0.2.0` (`12a8699..f7fe9bd`).
+  - Registro de la interacción #19 en `doc/HISTORICO_PROMPTS.md` y commit bajo Conventional Commits.
+  - Verificación de árbol limpio, `dart analyze`, `dart test` y `dart pub publish --dry-run`.
+- **Respuesta del agente:**
+```text
+Rama feature/sire-v0.2.0 fusionada en main. Listo para git push manual y dart pub publish.
+```

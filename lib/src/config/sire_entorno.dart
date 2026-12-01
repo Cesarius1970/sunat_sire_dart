@@ -4,6 +4,10 @@
 /// Entornos de ejecución disponibles para la interacción con la API SIRE de SUNAT.
 enum SireEntorno {
   /// Entorno de Pruebas (Beta) de SUNAT para homologación y validación técnica.
+  ///
+  /// Nota: SUNAT no mantiene un servidor Beta público estable equivalente al de CPE
+  /// para el SIRE (`api-sire-beta.sunat.gob.pe`). Para pruebas reales o locales,
+  /// configure `urlBaseSirePersonalizada` en `SireConfiguracion` o utilice un `MockClient`.
   pruebas(
     nombre: 'Pruebas (Beta)',
     urlSeguridad: 'https://api-seguridad.sunat.gob.pe/v1/clientessol',

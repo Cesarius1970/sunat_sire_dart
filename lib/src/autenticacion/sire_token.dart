@@ -6,7 +6,7 @@ class SireToken {
   /// Token portador (Bearer token).
   final String accessToken;
 
-  /// Tipo de token (habitualmente 'bearer').
+  /// Tipo de token (habitualmente 'Bearer').
   final String tokenType;
 
   /// Tiempo de validez del token en segundos (por defecto 3600 segundos = 1 hora).
@@ -17,17 +17,21 @@ class SireToken {
 
   SireToken({
     required this.accessToken,
-    required this.tokenType,
+    this.tokenType = 'Bearer',
     required this.expiresIn,
     DateTime? creadoEn,
   }) : creadoEn = creadoEn ?? DateTime.now();
 
   /// Deserializa la respuesta JSON estándar emitida por el servidor OAuth de SUNAT.
   factory SireToken.desdeJson(Map<String, dynamic> json) {
+    final rawExpires = json['expires_in'] ?? json['expiresIn'] ?? 3600;
+    final expiresParsed = rawExpires is int
+        ? rawExpires
+        : int.tryParse(rawExpires.toString()) ?? 3600;
     return SireToken(
-      accessToken: (json['access_token'] ?? json['accessToken'] ?? '') as String,
-      tokenType: (json['token_type'] ?? json['tokenType'] ?? 'bearer') as String,
-      expiresIn: (json['expires_in'] ?? json['expiresIn'] ?? 3600) as int,
+      accessToken: (json['access_token'] ?? json['accessToken'] ?? '').toString(),
+      tokenType: (json['token_type'] ?? json['tokenType'] ?? 'Bearer').toString(),
+      expiresIn: expiresParsed,
     );
   }
 

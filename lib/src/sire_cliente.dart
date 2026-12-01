@@ -19,7 +19,7 @@ class SireCliente {
   /// Servicio para gestión de autenticación OAuth 2.0 y tokens Bearer.
   final SireServicioAutenticacion autenticacion;
 
-  /// Cliente HTTP interno con interceptor de token y resolución de certificados.
+  /// Cliente HTTP interno con interceptor de token, TUS 1.0.0 y reintento 401.
   final SireClienteHttp clienteHttp;
 
   /// Módulo especializado para el Registro de Ventas e Ingresos Electrónico (RVIE).
@@ -46,13 +46,18 @@ class SireCliente {
     http.Client? clienteHttp,
     SireServicioAutenticacion? servicioAutenticacion,
   }) {
+    final clienteCompartido = clienteHttp ?? http.Client();
+
     final auth = servicioAutenticacion ??
-        SireServicioAutenticacionImpl(configuracion, clienteHttp: clienteHttp);
+        SireServicioAutenticacionImpl(
+          configuracion,
+          clienteHttp: clienteCompartido,
+        );
 
     final httpHelper = SireClienteHttp(
       configuracion: configuracion,
       servicioAutenticacion: auth,
-      clienteHttp: clienteHttp,
+      clienteHttp: clienteCompartido,
     );
 
     return SireCliente._(
@@ -70,6 +75,8 @@ class SireCliente {
     required SireCredenciales credenciales,
     Duration tiempoEspera = const Duration(seconds: 60),
     Map<String, String> encabezadosPersonalizados = const {},
+    String? urlBaseSirePersonalizada,
+    String? urlSeguridadPersonalizada,
     http.Client? clienteHttp,
   }) {
     final config = SireConfiguracion(
@@ -77,6 +84,8 @@ class SireCliente {
       entorno: SireEntorno.produccion,
       tiempoEspera: tiempoEspera,
       encabezadosPersonalizados: encabezadosPersonalizados,
+      urlBaseSirePersonalizada: urlBaseSirePersonalizada,
+      urlSeguridadPersonalizada: urlSeguridadPersonalizada,
     );
     return SireCliente(configuracion: config, clienteHttp: clienteHttp);
   }
@@ -86,6 +95,8 @@ class SireCliente {
     required SireCredenciales credenciales,
     Duration tiempoEspera = const Duration(seconds: 60),
     Map<String, String> encabezadosPersonalizados = const {},
+    String? urlBaseSirePersonalizada,
+    String? urlSeguridadPersonalizada,
     http.Client? clienteHttp,
   }) {
     final config = SireConfiguracion(
@@ -93,6 +104,8 @@ class SireCliente {
       entorno: SireEntorno.pruebas,
       tiempoEspera: tiempoEspera,
       encabezadosPersonalizados: encabezadosPersonalizados,
+      urlBaseSirePersonalizada: urlBaseSirePersonalizada,
+      urlSeguridadPersonalizada: urlSeguridadPersonalizada,
     );
     return SireCliente(configuracion: config, clienteHttp: clienteHttp);
   }

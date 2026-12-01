@@ -78,8 +78,8 @@ class SireServicioAutenticacionImpl implements SireServicioAutenticacion {
           .post(
             urlToken,
             headers: {
-              'Content-Type': 'application/x-www-form-urlencoded',
               ..._configuracion.encabezadosPersonalizados,
+              'Content-Type': 'application/x-www-form-urlencoded',
             },
             body: cuerpo,
           )

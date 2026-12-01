@@ -3,6 +3,7 @@
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../comunicacion/sire_cliente_http.dart';
 import '../config/sire_configuracion.dart';
 import 'sire_token.dart';
 
@@ -103,14 +104,14 @@ class SireServicioAutenticacionImpl implements SireServicioAutenticacion {
         }
 
         throw SireExcepcionAutenticacion(
-          'Error al autenticar contra SUNAT: $mensajeError',
+          'Error al autenticar contra SUNAT: ${SireClienteHttp.sanitizarMensajeRespuesta(mensajeError)}',
           codigoEstado: respuesta.statusCode,
         );
       }
     } catch (e) {
       if (e is SireExcepcionAutenticacion) rethrow;
       throw SireExcepcionAutenticacion(
-          'Fallo de comunicación en autenticación: $e');
+          'Fallo de comunicación en autenticación: ${SireClienteHttp.sanitizarMensajeRespuesta(e.toString())}');
     }
   }
 }

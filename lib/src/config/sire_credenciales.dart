@@ -34,15 +34,18 @@ class SireCredenciales {
   });
 
   /// Nombre de usuario compuesto requerido por el flujo OAuth2 de SUNAT: `{RUC}{usuarioSol}`.
-  String get usuarioCompuesto => '$ruc$usuarioSol';
+  String get usuarioCompuesto => '${ruc.trim()}${usuarioSol.trim()}';
 
-  /// Valida que los campos no estén vacíos y que el RUC contenga 11 dígitos.
+  /// Valida que los campos no estén vacíos y que el RUC contenga exactamente 11 dígitos numéricos.
   bool get sonValidas {
-    return ruc.trim().length == 11 &&
-        int.tryParse(ruc.trim()) != null &&
+    return RegExp(r'^\d{11}$').hasMatch(ruc.trim()) &&
         usuarioSol.trim().isNotEmpty &&
         claveSol.trim().isNotEmpty &&
         clientId.trim().isNotEmpty &&
         clientSecret.trim().isNotEmpty;
   }
+
+  @override
+  String toString() =>
+      'SireCredenciales(ruc: $ruc, usuarioSol: $usuarioSol, clientId: $clientId, claveSol: ***, clientSecret: ***)';
 }

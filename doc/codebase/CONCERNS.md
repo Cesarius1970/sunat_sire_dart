@@ -20,7 +20,7 @@
 |-----------|--------|-------|-------|
 | Missing core SIRE API modules (Periods, Complement, Non-Domiciled upload, Inconsistencies, Adjustments, Constancias, Inclusion/Exclusion, Preliminar delete) | **Resolved** | `lib/src/padron/`, `lib/src/rvie/`, `lib/src/rce/` | Added `SirePadronServicio` and all missing RVIE/RCE operations. |
 | Unclosed `http.Client` in `SireServicioAutenticacionImpl` | **Resolved** | `lib/src/sire_cliente.dart` | `SireCliente` now instantiates a single shared `http.Client` closed by `cerrar()`. |
-| Unused `SireBase` & `SireExcepcionHttp`, stale `README.md` / `CHANGELOG.md` | **Partial** | `lib/src/sunat_sire_dart_base.dart`, `README.md`, `CHANGELOG.md` | `README.md` and `CHANGELOG.md` synced to `0.2.0`; `SireBase` and `SireExcepcionHttp` retained for API compatibility. |
+| Unused `SireBase` & `SireExcepcionHttp`, stale `README.md` / `CHANGELOG.md` | **Resolved** | `lib/src/sunat_sire_dart_base.dart`, `lib/src/comunicacion/sire_cliente_http.dart`, `README.md`, `CHANGELOG.md` | `README.md` and `CHANGELOG.md` synced to `0.2.0`; `SireBase` marked `@Deprecated`; `SireExcepcionHttp` wired to network/timeout errors in `SireClienteHttp`. |
 | Unguarded `jsonDecode` on HTTP 200 responses | **Resolved** | `lib/src/comunicacion/sire_cliente_http.dart`, services | Added `SireClienteHttp.decodificarJsonSeguro` returning `SireRespuestaApi.fallida` on non-JSON 200 bodies. |
 
 ### 3) Security Concerns
@@ -28,13 +28,13 @@
 | Risk | OWASP category | Current status | Mitigation |
 |------|----------------|----------------|------------|
 | Path/parameter injection on unencoded URL segments | A03:2021 Injection | **Mitigated** | `SireClienteHttp.validarPeriodoTributario` enforces `^\d{6}$`; tickets and report filenames are sent as encoded query parameters. |
-| Plaintext credentials & raw server responses in exceptions | A02:2021 / A09 | **Open (Low)** | `SireCredenciales` avoids `toString()` leaks; upstream callers should avoid logging raw exception messages containing server bodies. |
+| Plaintext credentials & raw server responses in exceptions | A02:2021 / A09 | **Resolved** | `SireCredenciales.toString()` redacts `claveSol`/`clientSecret` and `sonValidas` enforces `^\d{11}$`; `SireClienteHttp.sanitizarMensajeRespuesta` redacts tokens/secrets and truncates bodies in auth/HTTP exceptions. |
 
 ### 4) Performance and Scaling Concerns
 
 | Concern | Evidence | Current status | Notes |
 |---------|----------|----------------|-------|
-| Full in-memory ZIP buffering before TUS upload | `lib/src/generador/sire_empaquetador_zip.dart`, `lib/src/comunicacion/sire_cliente_http.dart` | **Mitigated on transport** | TUS 1.0.0 uploads now stream in configurable chunks (default 5 MB `PATCH`); ZIP compression still occurs in memory. |
+| Full in-memory ZIP buffering before TUS upload | `lib/src/generador/sire_empaquetador_zip.dart`, `lib/src/comunicacion/sire_cliente_http.dart` | **Mitigated (accepted trade-off)** | TUS 1.0.0 uploads stream in configurable chunks (default 5 MB `PATCH`); in-memory ZIP compression is retained for pure-Dart Web/VM portability. |
 | Fixed linear polling without backoff | `lib/src/tickets/sire_ticket_servicio.dart` | **Resolved** | `esperarTicket` uses configurable exponential backoff (`factorBackoff: 1.5`, `intervaloMaximo: 30s`). |
 
 ### 5) Resolved `[ASK USER]` Decisions (Closed 2026-12-01 via `/grill-me`)

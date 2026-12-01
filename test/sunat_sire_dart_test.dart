@@ -677,4 +677,60 @@ void main() {
       expect(rutasLlamadas.any((r) => r.startsWith('DELETE ')), isTrue);
     });
   });
+
+  group('Endurecimiento de Seguridad y SireExcepcionHttp', () {
+    test('SireCredenciales.toString redacta secretos y sonValidas rechaza signos', () {
+      const credSigno = SireCredenciales(
+        ruc: '+1234567890',
+        usuarioSol: 'USER',
+        claveSol: 'mi-clave-sol-secreta',
+        clientId: 'cid',
+        clientSecret: 'mi-client-secret-top',
+      );
+      expect(credSigno.sonValidas, isFalse);
+
+      final texto = credenciales.toString();
+      expect(texto, isNot(contains(credenciales.claveSol)));
+      expect(texto, isNot(contains(credenciales.clientSecret)));
+      expect(texto, contains('***'));
+    });
+
+    test('sanitizarMensajeRespuesta redacta tokens/secretos y trunca cuerpos largos', () {
+      final largo = 'Bearer secreto123 {"access_token":"abc","client_secret":"xyz"} ${'A' * 300}';
+      final limpio = SireClienteHttp.sanitizarMensajeRespuesta(largo, maxLongitud: 80);
+      expect(limpio, isNot(contains('secreto123')));
+      expect(limpio, isNot(contains('"abc"')));
+      expect(limpio, isNot(contains('"xyz"')));
+      expect(limpio, contains('[REDACTED]'));
+      expect(limpio.length, equals(83));
+    });
+
+    test('Fallo de red en SireClienteHttp lanza SireExcepcionHttp sanitizada', () async {
+      final mockClient = MockClient((request) async {
+        if (request.url.path.contains('/oauth2/token')) {
+          return http.Response(
+            jsonEncode({'access_token': 'tok-net', 'expires_in': 3600}),
+            200,
+          );
+        }
+        throw http.ClientException('Connection reset Bearer leakedToken');
+      });
+
+      final cliente = SireCliente.produccion(
+        credenciales: credenciales,
+        clienteHttp: mockClient,
+      );
+
+      await expectLater(
+        () => cliente.rvie.consultarPropuesta(periodoTributario: '202609'),
+        throwsA(
+          isA<SireExcepcionHttp>().having(
+            (e) => e.mensaje,
+            'mensaje',
+            allOf(contains('[REDACTED]'), isNot(contains('leakedToken'))),
+          ),
+        ),
+      );
+    });
+  });
 }

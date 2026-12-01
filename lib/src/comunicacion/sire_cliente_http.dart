@@ -1,6 +1,7 @@
 // Copyright (c) 2026, César A Vergara Buenaventura <cesarvergarab@gmail.com>.
 // Todos los derechos reservados. Uso sujeto a la licencia en el archivo LICENSE.
 
+import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../autenticacion/sire_servicio_autenticacion.dart';
@@ -61,6 +62,22 @@ class SireClienteHttp {
     }
   }
 
+  /// Redacta tokens/secretos y trunca cuerpos de respuesta para evitar fugas en excepciones o logs.
+  static String sanitizarMensajeRespuesta(
+    String cuerpo, {
+    int maxLongitud = 256,
+  }) {
+    final redacted = cuerpo.replaceAll(
+      RegExp(
+        r'(Bearer\s+\S+|"(?:access_token|client_secret|password)"\s*:\s*"[^"]*")',
+        caseSensitive: false,
+      ),
+      '[REDACTED]',
+    );
+    if (redacted.length <= maxLongitud) return redacted;
+    return '${redacted.substring(0, maxLongitud)}...';
+  }
+
   /// Valida el certificado digital si fue proporcionado explícitamente.
   ///
   /// En la API REST del SIRE, la autenticación se realiza vía OAuth 2.0 Bearer Token,
@@ -90,14 +107,24 @@ class SireClienteHttp {
   Future<http.Response> _ejecutarConReintento401(
     Future<http.Response> Function(String encabezadoAutorizacion) llamada,
   ) async {
-    final token = await servicioAutenticacion.obtenerToken();
-    final respuesta = await llamada(token.encabezadoAutorizacion);
-    if (respuesta.statusCode == 401) {
-      final tokenRenovado =
-          await servicioAutenticacion.obtenerToken(forzarRenovacion: true);
-      return await llamada(tokenRenovado.encabezadoAutorizacion);
+    try {
+      final token = await servicioAutenticacion.obtenerToken();
+      final respuesta = await llamada(token.encabezadoAutorizacion);
+      if (respuesta.statusCode == 401) {
+        final tokenRenovado =
+            await servicioAutenticacion.obtenerToken(forzarRenovacion: true);
+        return await llamada(tokenRenovado.encabezadoAutorizacion);
+      }
+      return respuesta;
+    } on TimeoutException catch (e) {
+      throw SireExcepcionHttp(
+        'Tiempo de espera agotado en comunicación con SUNAT: ${sanitizarMensajeRespuesta(e.toString())}',
+      );
+    } on http.ClientException catch (e) {
+      throw SireExcepcionHttp(
+        'Error de red al comunicar con SUNAT: ${sanitizarMensajeRespuesta(e.message)}',
+      );
     }
-    return respuesta;
   }
 
   /// Ejecuta una petición GET contra un endpoint del SIRE.

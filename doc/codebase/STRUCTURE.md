@@ -9,8 +9,7 @@
 | `lib/` | Public package barrel (`sunat_sire_dart.dart`) and internal implementation modules (`lib/src/`) | `lib/sunat_sire_dart.dart` |
 | `test/` | Unit test suite covering configuration, certificates, catalogs, flat-file/ZIP generation, and mocked HTTP flows | `test/sunat_sire_dart_test.dart` |
 | `example/` | Runnable usage demonstration initializing `SireCliente.pruebas` and generating RVIE flat-file payloads | `example/sunat_sire_dart_example.dart` |
-| `doc/` | Project governance documentation: prompt interaction log (`HISTORICO_PROMPTS.md`) and technical manual (`MANUAL_TECNICO.md`) | `doc/HISTORICO_PROMPTS.md`, `doc/MANUAL_TECNICO.md` |
-| `docs/codebase/` | Automated codebase knowledge and architecture analysis artifacts | `docs/codebase/.codebase-scan.txt` |
+| `doc/` | Project governance documentation (`HISTORICO_PROMPTS.md`, `MANUAL_TECNICO.md`) and codebase knowledge artifacts (`doc/codebase/`) | `doc/HISTORICO_PROMPTS.md`, `doc/MANUAL_TECNICO.md`, `doc/codebase/.codebase-scan.txt` |
 | `AGENTS.md` / `GEMINI.md` | Mandatory project rules (Spanish naming, `Sire` prefix, Conventional Commits, mandatory commit per turn) | `AGENTS.md`, `GEMINI.md` |
 | `pubspec.yaml` | Dart package manifest, SDK constraint, dependencies, and pub.dev metadata | `pubspec.yaml` |
 
@@ -42,7 +41,7 @@
 
 ### 5) Evidence
 
-- `docs/codebase/.codebase-scan.txt`
+- `doc/codebase/.codebase-scan.txt`
 - `lib/sunat_sire_dart.dart`
 - `lib/src/sire_cliente.dart`
 - `lib/src/catalogos/sire_catalogos.dart`

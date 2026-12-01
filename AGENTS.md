@@ -4,10 +4,10 @@ Cliente Dart puro para la API del Sistema Integrado de Registros Electrónicos (
 
 ## WHERE TO LOOK
 
-- Para mapa de módulos, capas y dependencias internas, ver `docs/codebase/STRUCTURE.md` y `docs/codebase/ARCHITECTURE.md`.
-- Para formato Dart, orden de imports, cabecera de copyright y manejo de errores por capa, ver `docs/codebase/CONVENTIONS.md`.
-- Antes de modificar endpoints SUNAT, tickets, paginación, tramas/ZIP o política de certificados, ver `docs/codebase/INTEGRATIONS.md` y `docs/codebase/CONCERNS.md`.
-- Para estrategia de pruebas con `MockClient` y brechas de cobertura, ver `docs/codebase/TESTING.md`.
+- Para mapa de módulos, capas y dependencias internas, ver `doc/codebase/STRUCTURE.md` y `doc/codebase/ARCHITECTURE.md`.
+- Para formato Dart, orden de imports, cabecera de copyright y manejo de errores por capa, ver `doc/codebase/CONVENTIONS.md`.
+- Antes de modificar endpoints SUNAT, tickets, paginación, tramas/ZIP o política de certificados, ver `doc/codebase/INTEGRATIONS.md` y `doc/codebase/CONCERNS.md`.
+- Para estrategia de pruebas con `MockClient` y brechas de cobertura, ver `doc/codebase/TESTING.md`.
 - Para trazabilidad obligatoria y documentación viva del proyecto, actualizar `doc/HISTORICO_PROMPTS.md` y `doc/MANUAL_TECNICO.md`.
 
 ## ARCHITECTURE
@@ -34,6 +34,7 @@ Cliente Dart puro para la API del Sistema Integrado de Registros Electrónicos (
 
 ## ANTI-PATTERNS
 
+- No crear ni duplicar carpetas de documentación en `docs/` (plural): toda documentación del paquete vive únicamente bajo `doc/` (convención oficial de Pub layout), incluyendo `doc/codebase/`.
 - No asumir que `SireCertificadoDigital` configura mTLS o firma criptográfica en `SireClienteHttp`: SIRE REST autentica vía OAuth 2.0 Bearer y `mockPruebas()` contiene Base64 sintético no decodificable.
 - No asumir que `api-sire-beta.sunat.gob.pe` está disponible públicamente en SUNAT; usar `urlBaseSirePersonalizada` en `SireConfiguracion` o `MockClient` para pruebas.
 - No usar `multipart/form-data` ni nombres de 35 caracteres base para cargas de propuesta en SIRE; usar `subirArchivoTus` (TUS 1.0.0) y 33 caracteres base.

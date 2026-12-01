@@ -16,8 +16,8 @@ La biblioteca implementa autenticación OAuth 2.0 (`Bearer`) con reintento únic
 sunat_sire_dart/
 ├── doc/
 │   ├── HISTORICO_PROMPTS.md          # Registro secuencial y numerado de interacciones
-│   └── MANUAL_TECNICO.md             # Manual técnico de arquitectura y especificación
-├── docs/codebase/                    # Auditoría arquitectónica y comparativa SUNAT SIRE
+│   ├── MANUAL_TECNICO.md             # Manual técnico de arquitectura y especificación
+│   └── codebase/                     # Auditoría arquitectónica y comparativa SUNAT SIRE
 ├── lib/
 │   ├── sunat_sire_dart.dart          # Barrel público unificado
 │   └── src/

@@ -71,7 +71,7 @@ Future<void> main() async {
 ## Documentación y Ejemplos
 
 - Revisa [`example/sunat_sire_dart_example.dart`](example/sunat_sire_dart_example.dart) para generación de tramas y nomenclatura.
-- Consulta el [Manual Técnico](doc/MANUAL_TECNICO.md) y `docs/codebase/` para arquitectura y contratos SUNAT.
+- Consulta el [Manual Técnico](doc/MANUAL_TECNICO.md) y `doc/codebase/` para arquitectura y contratos SUNAT.
 
 ---
 

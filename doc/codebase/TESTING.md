@@ -50,4 +50,4 @@ dart test --coverage=coverage
 
 - `pubspec.yaml`
 - `test/sunat_sire_dart_test.dart`
-- `docs/codebase/.codebase-scan.txt`
+- `doc/codebase/.codebase-scan.txt`

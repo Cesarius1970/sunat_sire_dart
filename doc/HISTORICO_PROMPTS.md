@@ -295,3 +295,21 @@ Resumen estructurado deepinit complete con dominios investigados, actualización
 ```text
 Implementación completa de sunat_sire_dart v0.2.0 en rama feature/sire-v0.2.0 con todos los contratos SUNAT alineados, módulos faltantes agregados, 18 pruebas pasando, 0 errores en dart analyze y dart pub publish --dry-run validado.
 ```
+
+---
+
+## Interacción #14
+- **Fecha:** 2026-12-01 11:55:03 -05:00
+- **Solicitud del usuario:**
+```text
+Traslada @docs/codebase a @doc y registra el cambio para el futuro no existans duplicidades
+```
+- **Acciones técnicas:**
+  - Traslado de `docs/codebase/` hacia `doc/codebase/` mediante `git mv` y eliminación del directorio plural `docs/` para cumplir con la convención de diseño de paquetes Pub (`doc/` singular).
+  - Actualización de todas las referencias activas en `AGENTS.md`, `GEMINI.md`, `README.md`, `doc/MANUAL_TECNICO.md`, `doc/codebase/STRUCTURE.md` y `doc/codebase/TESTING.md`.
+  - Registro de regla permanente en `AGENTS.md` y `GEMINI.md` (`ANTI-PATTERNS`) prohibiendo crear o duplicar documentación en `docs/` (plural) para centralizar todo bajo `doc/`.
+  - Verificación con `dart analyze`, `dart test` y `dart pub publish --dry-run`.
+- **Respuesta del agente:**
+```text
+Traslado de docs/codebase/ a doc/codebase/ completado, referencias actualizadas, regla anti-duplicidad registrada en AGENTS.md/GEMINI.md y advertencia de carpeta plural resuelta en dart pub publish --dry-run.
+```
